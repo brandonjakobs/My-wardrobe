@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY WARDROBE — Personal AI Stylist</title>
+<style>
+:root{--bg:#f5f5f2;--panel:#fff;--ink:#20221f;--muted:#777b74;--line:#e7e8e2;--accent:#263c35;--soft:#e9efeb;--gold:#b58a4a;--shadow:0 12px 35px rgba(28,38,32,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:28px 22px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{width:42px;height:42px;border-radius:14px;background:var(--accent);color:white;display:grid;place-items:center;font-size:21px}
+.brand h1{font-size:18px;letter-spacing:.16em;margin:0}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;letter-spacing:.13em}
+.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#fff;color:var(--muted);font-size:12px}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px}
+.nav button{border:0;background:transparent;color:var(--muted);padding:10px 15px;border-radius:999px;transition:.15s}
+.nav button.active{background:var(--accent);color:white}
+.view{display:none}.view.active{display:block}
+.hero{background:#e8ece7;border-radius:25px;padding:28px;display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center;overflow:hidden}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.17em;color:#68756d;font-weight:700}
+.hero h2{font-size:clamp(30px,5vw,48px);line-height:1.06;letter-spacing:-.045em;margin:10px 0}
+.hero p{color:#69736c;max-width:470px}
+.hero-art{min-height:220px;border-radius:20px;background:linear-gradient(145deg,#d9e0da,#f3f1e9);display:grid;place-items:center;font-size:95px}
+.btn{border:0;border-radius:12px;background:var(--accent);color:#fff;padding:11px 16px;font-weight:600;transition:.15s}
+.btn:hover{opacity:.92}
+.btn.secondary{background:#f0f2ef;color:var(--accent);border:1px solid var(--line)}
+.btn.danger{background:#fff0ee;color:#a33d32}
+.btn.gold{background:#f6efe3;color:#825f2d;border:1px solid #eadcc2}
+.btn.small{padding:7px 10px;font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:28px 0 14px;flex-wrap:wrap}
+.section-head h2{font-size:22px;letter-spacing:-.03em;margin:0}
+.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:18px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat strong{font-size:27px;display:block;letter-spacing:-.04em}
+.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.item-card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.item-photo{height:220px;background:#eeefeb;display:grid;place-items:center;overflow:hidden;position:relative;font-size:42px;color:#b8bdb6}
+.item-photo img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.right{left:auto;right:10px}
+.badge.wash{background:#fff0ee;color:#a33d32;border-color:#f3d2ce}
+.item-info{padding:13px;display:flex;flex-direction:column;flex:1}
+.item-info h3{margin:0 0 4px;font-size:14px}
+.item-info p{margin:0;color:var(--muted);font-size:12px}
+.item-actions{display:flex;gap:6px;margin-top:auto;padding-top:12px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:650;color:#626960}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);width:100%}
+.field textarea{min-height:75px;resize:vertical}
+.field.full{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.outfit-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.outfit-preview{background:#e8ece7;border-radius:20px;padding:18px}
+.outfit-pieces{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.piece{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.piece img{width:100%;height:155px;object-fit:cover;background:#eee;display:block}
+.piece .placeholder{height:155px;display:grid;place-items:center;background:#eeefeb;font-size:32px}
+.piece div{padding:9px;font-size:12px}
+.empty{padding:35px;text-align:center;border:1px dashed #cfd4ce;border-radius:17px;color:var(--muted);background:#fafbf9}
+.day-list{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:135px;display:flex;flex-direction:column;gap:6px}
+.day b{font-size:12px}
+.day select,.day textarea{width:100%;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+.day textarea{min-height:48px;resize:vertical}
+.note{background:#f8f6ef;border:1px solid #eee6d4;color:#74664f;padding:12px 14px;border-radius:12px;font-size:12px;margin-top:14px}
+.prompt-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#3d423b;white-space:pre-wrap;margin-top:10px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:11px;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--accent);font-weight:600}
+footer{margin-top:38px;color:#969b94;font-size:11px;text-align:center}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero-art{min-height:150px}.day-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.app{padding:18px 13px 45px}.top-actions .pill{display:none}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.grid{gap:10px}.item-photo{height:180px}.outfit-layout,.form-grid{grid-template-columns:1fr}.day-list{grid-template-columns:1fr 1fr}.hero{padding:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="brandmark">✳</div>
+    <div>
+      <h1>MY WARDROBE</h1>
+      <p>YOUR PERSONAL AI STYLIST</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill" id="weatherPill">WEER: HANDMATIG</span>
+    <button class="btn secondary small" onclick="exportBackup()">↓ Back-up</button>
+    <button class="btn small" onclick="openAddForm()">＋ Kleding toevoegen</button>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="active" data-view="home" onclick="showView('home')">Overzicht</button>
+  <button data-view="closet" onclick="showView('closet')">Mijn kleding</button>
+  <button data-view="outfit" onclick="showView('outfit')">Today's outfit</button>
+  <button data-view="planner" onclick="showView('planner')">Outfitplanner</button>
+  <button data-view="stylist" onclick="showView('stylist')">AI Stylist</button>
+  <button data-view="add" onclick="openAddForm()">＋ Toevoegen</button>
+</nav>
+
+<section id="home" class="view active">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Jouw stijl, elke dag</div>
+      <h2>Dress well.<br>Feel good.</h2>
+      <p>Een overzicht van je eigen kleding, slimme combinaties en outfits die passen bij jouw dag en het actuele weer.</p>
+      <div class="form-actions">
+        <button class="btn" onclick="showView('outfit')">Ontdek today's outfit →</button>
+        <button class="btn secondary" onclick="fetchLiveWeather()">↻ Live weer</button>
+      </div>
+    </div>
+    <div class="hero-art">♧</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong id="statItems">0</strong><span>Kledingstukken</span></div>
+    <div class="stat"><strong id="statClean">0</strong><span>Direct draagbaar</span></div>
+    <div class="stat"><strong id="statOutfits">0</strong><span>Opgeslagen outfits</span></div>
+    <div class="stat"><strong id="statCategories">0</strong><span>Categorieën</span></div>
+  </div>
+
+  <div class="section-head">
+    <div><div class="eyebrow">Recent toegevoegd</div><h2>In jouw kledingkast</h2></div>
+    <button class="btn secondary small" onclick="showView('closet')">Alles bekijken</button>
+  </div>
+  <div id="recentGrid" class="grid"></div>
+</section>
+
+<section id="closet" class="view">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Jouw collectie</div>
+      <h2>Mijn kledingkast</h2>
+      <p class="muted">Alleen kledingstukken die jij hebt toegevoegd.</p>
+    </div>
+    <div class="form-actions" style="margin-top:0">
+      <label class="btn secondary small" style="display:inline-flex;align-items:center">↑ Importeren<input type="file" accept="application/json" style="display:none" onchange="importBackup(event)"></label>
+      <button class="btn small" onclick="openAddForm()">＋ Nieuw item</button>
+    </div>
+  </div>
+  <div class="form-grid" style="margin-bottom:16px;grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="field"><label>Zoeken</label><input id="searchBox" placeholder="Zoek op naam, merk of kleur..." oninput="renderCloset()"></div>
+    <div class="field"><label>Categorie</label><select id="categoryFilter" onchange="renderCloset()"><option value="">Alle categorieën</option><option>T-shirts</option><option>Polo's</option><option>Truien</option><option>Overhemden</option><option>Broeken</option><option>Jassen</option><option>Schoenen</option><option>Accessoires</option><option>Overig</option></select></div>
+    <div class="field"><label>Status</label><select id="statusFilter" onchange="renderCloset()"><option value="">Alle statussen</option><option value="schoon">Schoon / beschikbaar</option><option value="was">In de was</option><option value="favoriet">Alleen favorieten</option></select></div>
+  </div>
+  <div id="closetGrid" class="grid"></div>
+</section>
+
+<section id="add" class="view">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Collectie beheren</div>
+      <h2 id="addTitle">Kledingstuk toevoegen</h2>
+      <p class="muted">Voeg één item tegelijk toe of bewerk een bestaand item. Je foto blijft lokaal in deze browser.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <form id="itemForm">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field full"><label>Foto van kledingstuk</label><input id="photo" type="file" accept="image/*"><small class="muted">Gebruik bij voorkeur een duidelijke foto van één kledingstuk. Laat leeg om de huidige foto te behouden bij bewerken.</small></div>
+        <div class="field"><label>Naam</label><input id="name" required placeholder="Bijv. Wit basic T-shirt"></div>
+        <div class="field"><label>Categorie</label><select id="category"><option>T-shirts</option><option>Polo's</option><option>Truien</option><option>Overhemden</option><option>Broeken</option><option>Jassen</option><option>Schoenen</option><option>Accessoires</option><option>Overig</option></select></div>
+        <div class="field"><label>Kleur</label><input id="color" placeholder="Bijv. donkerblauw"></div>
+        <div class="field"><label>Merk</label><input id="brand" placeholder="Optioneel"></div>
+        <div class="field"><label>Maat</label><input id="size" placeholder="Optioneel"></div>
+        <div class="field"><label>Stijl</label><select id="style"><option>Smart casual</option><option>Casual</option><option>Streetwear</option><option>Elegant</option><option>Sportief</option></select></div>
+        <div class="field"><label>Seizoen</label><select id="season"><option>Alle seizoenen</option><option>Lente</option><option>Zomer</option><option>Herfst</option><option>Winter</option><option>Lente, Zomer</option><option>Herfst, Winter</option></select></div>
+        <div class="field"><label>Wasstatus</label><select id="laundryStatus"><option value="schoon">Schoon / direct draagbaar</option><option value="was">In de was</option></select></div>
+        <div class="field full"><label>Notities</label><textarea id="notes" placeholder="Pasvorm, materiaal, bijzonderheden..."></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="saveBtn">Opslaan in mijn kledingkast</button>
+        <button class="btn secondary" type="button" onclick="resetForm()">Wissen</button>
+      </div>
+    </form>
+  </div>
+  <div class="note">Tip: dit prototype bewaart je kleding in de lokale opslag van deze browser. Exporteer regelmatig een back-up via de knop <b>↓ Back-up</b> rechtsboven.</div>
+</section>
+
+<section id="outfit" class="view">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Jouw persoonlijke stylist</div>
+      <h2>Today's outfit</h2>
+      <p class="muted">Genereer een combinatie uit je eigen schone, geregistreerde kleding.</p>
+    </div>
+  </div>
+  <div class="outfit-layout">
+    <div class="panel">
+      <div class="form-grid">
+        <div class="field"><label>Gelegenheid</label><select id="occasion"><option>Werk</option><option>Vrije tijd</option><option>Uitgaan</option><option>Date</option><option>Sport</option></select></div>
+        <div class="field"><label>Stijl</label><select id="outfitStyle"><option>Smart casual</option><option>Casual</option><option>Streetwear</option><option>Elegant</option><option>Sportief</option></select></div>
+        <div class="field"><label>Plaats (voor live weer)</label><input id="city" value="Swalmen" placeholder="Bijv. Swalmen"></div>
+        <div class="field"><label>Temperatuur (°C)</label><input id="temp" type="number" placeholder="Vul temperatuur in"></div>
+        <div class="field full"><label>Weer</label><select id="weather"><option>Droog</option><option>Regen</option><option>Wind</option><option>Koud</option><option>Warm</option></select></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="generateOutfit()">✦ Genereer outfit</button>
+        <button class="btn secondary" onclick="generateOutfit(true)">Andere combinatie</button>
+        <button class="btn gold" onclick="fetchLiveWeather()">↻ Live weer ophalen</button>
+      </div>
+      <div class="note" id="weatherAdvice">Klik op <b>Live weer ophalen</b> voor automatisch actueel weeradvies via Open-Meteo, of vul zelf de temperatuur in.</div>
+    </div>
+    <div class="outfit-preview" id="outfitResult">
+      <div class="eyebrow">Your look</div>
+      <h2>Jouw volgende outfit wacht.</h2>
+      <p class="muted">Voeg eerst meerdere soorten kleding toe en genereer daarna een combinatie.</p>
+    </div>
+  </div>
+</section>
+
+<section id="planner" class="view">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Vooruit plannen</div>
+      <h2>Outfitplanner</h2>
+      <p class="muted">Kies een opgeslagen outfit of schrijf een idee per dag. Je planning wordt automatisch bewaard.</p>
+    </div>
+  </div>
+  <div id="plannerGrid" class="day-list"></div>
+  <div class="form-actions"><button class="btn secondary" onclick="clearPlanner()">Planning wissen</button></div>
+</section>
+
+<section id="stylist" class="view">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Jouw voorkeuren & AI-koppeling</div>
+      <h2>Persoonlijke AI-stylist</h2>
+      <p class="muted">De stylist leert van jouw feedback (👍 / 👎) bij gegenereerde outfits.</p>
+    </div>
+  </div>
+  <div class="outfit-layout">
+    <div class="panel">
+      <div class="eyebrow">Geleerde voorkeuren</div>
+      <h3>Wat werkt het beste voor jou?</h3>
+      <div id="prefsSummary" class="muted" style="margin-top:10px">Geef feedback op een outfit om je voorkeuren op te bouwen.</div>
+      <div class="form-actions"><button class="btn secondary small" onclick="resetPrefs()">Voorkeuren resetten</button></div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Opgeslagen outfits</div>
+      <h3>Jouw favoriete combinaties</h3>
+      <div id="savedOutfitsList" class="muted" style="margin-top:10px">Nog geen outfits opgeslagen.</div>
+    </div>
+  </div>
+</section>
+
+<footer>MY WARDROBE · Persoonlijk lokaal platform · Smart casual by default</footer>
+</div>
+
+<script>
+const STORAGE_KEY = "myWardrobeItemsV1";
+const PLANNER_KEY = "myWardrobePlannerV1";
+const OUTFITS_KEY = "myWardrobeSavedOutfitsV1";
+const PREFS_KEY = "myWardrobePrefsV1";
+
+const initialItems = [
+  {
+    "id": "SH001",
+    "name": "Lichtblauw T-shirt",
+    "category": "T-shirts",
+    "color": "Lichtblauw / blauwgrijs",
+    "brand": "",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen, klein borstlogo.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH002",
+    "name": "Zwart T-shirt met bliksemprint (Paranoid)",
+    "category": "T-shirts",
+    "color": "Zwart / wit / lila",
+    "brand": "Black Squad",
+    "size": "S",
+    "style": "Streetwear",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen, bliksemschichten over schouders en borst met gotische 'Paranoid'-tekst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH003",
+    "name": "Zwart T-shirt met groot A|X-logo",
+    "category": "T-shirts",
+    "color": "Zwart / donkergrijs",
+    "brand": "Armani Exchange",
+    "size": "M",
+    "style": "Casual, Smart casual",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen, groot geometrisch A|X-logo met witte 'ARMANI EXCHANGE'-tekst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH004",
+    "name": "Zwart T-shirt met borstlogo",
+    "category": "T-shirts",
+    "color": "Zwart / wit",
+    "brand": "Blakely",
+    "size": "",
+    "style": "Casual, Streetwear",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen, witte 'BLAKELY ORIGINAL'-opdruk op de borst en klein label onderaan.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH005",
+    "name": "Zwart T-shirt met witte lijn & logo",
+    "category": "T-shirts",
+    "color": "Zwart / wit",
+    "brand": "Emporio Armani",
+    "size": "L",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen, horizontale witte lijn met 'EMPORIO ARMANI'-logo op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH006",
+    "name": "Donkerblauw T-shirt met verticale tekst",
+    "category": "T-shirts",
+    "color": "Donkerblauw / zwart",
+    "brand": "Blakely",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen, verticale 'BLAKELY'-opdruk en contrasterende bies in de nek.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH007",
+    "name": "Donkerblauw T-shirt Stockholm 1994",
+    "category": "T-shirts",
+    "color": "Donkerblauw",
+    "brand": "Christian Berg",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Zomer",
+    "notes": "Supima cotton, ronde hals, korte mouwen, 'Christian Berg Stockholm 1994 MCMXCIV' embleem op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH008",
+    "name": "Zwart T-shirt met vlag-embleem",
+    "category": "T-shirts",
+    "color": "Zwart / wit / rood",
+    "brand": "Tommy Hilfiger",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen, 'Tommy Hilfiger' opdruk met vlag-patch en 'ESTABLISHED MCMLXXXV NEW YORK CITY'.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "SH009",
+    "name": "Zwart T-shirt met vleugels op de mouwen",
+    "category": "T-shirts",
+    "color": "Zwart / wit",
+    "brand": "SMOG",
+    "size": "M",
+    "style": "Streetwear",
+    "season": "Lente, Zomer",
+    "notes": "Ronde hals, korte mouwen met zwart-witte veren/vleugelprint over beide schouders en mouwen.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR001",
+    "name": "Donkerblauwe trui met V-hals",
+    "category": "Truien",
+    "color": "Donkerblauw",
+    "brand": "Tommy Hilfiger",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Herfst, Winter",
+    "notes": "Fijn gebreide trui met V-hals, klein vlaglogo op de borst en rood-wit-blauw nekdetail.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR002",
+    "name": "Lichtblauwe trui met ronde hals",
+    "category": "Truien",
+    "color": "Lichtblauw",
+    "brand": "SMOG",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Herfst",
+    "notes": "Gebreide trui met ronde hals en geribde boorden aan mouwen en zoom.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR003",
+    "name": "Zwarte longsleeve met logo",
+    "category": "Truien",
+    "color": "Zwart / wit",
+    "brand": "Tommy Hilfiger",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Herfst, Winter",
+    "notes": "Longsleeve met ronde hals en 'HILFIGER NEW YORK EST. 1985'-opdruk op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR004",
+    "name": "Zwarte geribde trui",
+    "category": "Truien",
+    "color": "Zwart",
+    "brand": "",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Herfst, Winter",
+    "notes": "Trui met verticale ribstructuur, ronde hals en klein zijlabel.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR005",
+    "name": "Zwarte longsleeve met cursief logo",
+    "category": "Truien",
+    "color": "Zwart / wit / rood",
+    "brand": "Tommy Hilfiger",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Herfst, Winter",
+    "notes": "Longsleeve met ronde hals, cursieve 'Tommy Hilfiger'-opdruk, rode lijn en 'EST. 1985'.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR001",
+    "name": "Donkerblauwe denim short met destroyed details",
+    "category": "Broeken",
+    "color": "Donkerblauw",
+    "brand": "SMOG",
+    "size": "M",
+    "style": "Casual, Streetwear",
+    "season": "Zomer",
+    "notes": "Spijkerbroek kort met lichte wassing, rafels/scheuren op de pijpen en contrasterend stiksel.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR002",
+    "name": "Blauwe denim short met omslag",
+    "category": "Broeken",
+    "color": "Blauw",
+    "brand": "Jack & Jones",
+    "size": "",
+    "style": "Casual, Streetwear",
+    "season": "Zomer",
+    "notes": "Denim short met omslag aan de pijpen, destroyed details en merkband aan de binnenzijde.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR003",
+    "name": "Donkerblauwe denim short met wassing",
+    "category": "Broeken",
+    "color": "Donkerblauw",
+    "brand": "",
+    "size": "",
+    "style": "Casual",
+    "season": "Zomer",
+    "notes": "Klassieke denim short met subtiele wassing en koperkleurige rivets.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR004",
+    "name": "Blauwe denim short met destroyed wassing",
+    "category": "Broeken",
+    "color": "Blauw",
+    "brand": "SMOG",
+    "size": "M",
+    "style": "Casual, Streetwear",
+    "season": "Zomer",
+    "notes": "Spijkerbroek kort met intensere wassing, scheuren op beide pijpen en oranje/bruin stiksel.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR006",
+    "name": "Petrol coltrui met mouwbadge",
+    "category": "Truien",
+    "color": "Petrol / groenblauw",
+    "brand": "",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Herfst, Winter",
+    "notes": "Fijngebreide coltrui met geribde boorden en donker logo-embleem op de linkermouw.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR007",
+    "name": "Zwarte hoodie met [IC(Ø)NO]-opdruk",
+    "category": "Truien",
+    "color": "Zwart / wit",
+    "brand": "",
+    "size": "",
+    "style": "Streetwear, Casual",
+    "season": "Herfst, Winter",
+    "notes": "Hoodie met capuchon, kangoeroezak en witte '[IC(Ø)NO]'-tekst op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR008",
+    "name": "Zwarte hoodie met blauwe scriptprint",
+    "category": "Truien",
+    "color": "Zwart / blauw",
+    "brand": "",
+    "size": "",
+    "style": "Streetwear, Casual",
+    "season": "Herfst, Winter",
+    "notes": "Hoodie met trekkoorden, kangoeroezak en verticale blauwe scriptprint op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR009",
+    "name": "Zwarte hoodie met witte scriptprint",
+    "category": "Truien",
+    "color": "Zwart / wit",
+    "brand": "",
+    "size": "",
+    "style": "Streetwear, Casual",
+    "season": "Herfst, Winter",
+    "notes": "Hoodie met trekkoorden met metalen uiteinden, kangoeroezak en witte scriptprint.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR010",
+    "name": "Zwarte hoodie met klein logo",
+    "category": "Truien",
+    "color": "Zwart / wit",
+    "brand": "",
+    "size": "",
+    "style": "Sportief, Streetwear",
+    "season": "Herfst, Winter",
+    "notes": "Hoodie met brede geribde tailleband, kangoeroezak en klein wit embleem op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR011",
+    "name": "Lichtblauwe hoodie met vlaglogo",
+    "category": "Truien",
+    "color": "Lichtblauw / wit",
+    "brand": "Tommy Hilfiger",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Lente, Herfst",
+    "notes": "Hoodie met lichte trekkoorden, kangoeroezak en 'TOMMY HILFIGER EST. 1985'-opdruk met vlag.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR012",
+    "name": "Witte hoodie met Swoosh",
+    "category": "Truien",
+    "color": "Wit / zwart",
+    "brand": "Nike",
+    "size": "",
+    "style": "Sportief, Casual",
+    "season": "Lente, Herfst, Zomer",
+    "notes": "Hoodie met trekkoord, kangoeroezak en kleine zwarte Nike-Swoosh op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR013",
+    "name": "Beige hoodie met adelaar-print",
+    "category": "Truien",
+    "color": "Beige / zwart / rood",
+    "brand": "",
+    "size": "",
+    "style": "Streetwear",
+    "season": "Herfst, Winter",
+    "notes": "Hoodie met kangoeroezak en grafische adelaar- met rode bliksemprint en 'PIONEER SOULS'-tekst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR014",
+    "name": "Rode hoodie met vlaglogo",
+    "category": "Truien",
+    "color": "Rood / wit / zwart",
+    "brand": "Tommy Hilfiger",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Herfst, Winter",
+    "notes": "Hoodie met witte trekkoorden, kangoeroezak, klein mouwlabel en 'TOMMY HILFIGER EST. 1985'-opdruk.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR005",
+    "name": "Donkergrijze jeans met wassing",
+    "category": "Broeken",
+    "color": "Donkergrijs / antraciet",
+    "brand": "",
+    "size": "",
+    "style": "Casual, Streetwear",
+    "season": "Alle seizoenen",
+    "notes": "Spijkerbroek met fade/wassing op de bovenbenen en subtiele destroyed details.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR006",
+    "name": "Zwart/antraciet jeans met lichte wassing",
+    "category": "Broeken",
+    "color": "Zwart / antraciet",
+    "brand": "",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Alle seizoenen",
+    "notes": "Aansluitende jeans met egale donkere wassing en donkere stiksels.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR007",
+    "name": "Grijze jeans met wassing",
+    "category": "Broeken",
+    "color": "Grijs",
+    "brand": "",
+    "size": "",
+    "style": "Casual",
+    "season": "Lente, Herfst, Zomer",
+    "notes": "Lichtgrijze/midden-grijze denim met subtiele wassing en licht label in de tailleband.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR008",
+    "name": "Donkerblauwe Powerflex jeans",
+    "category": "Broeken",
+    "color": "Donkerblauw",
+    "brand": "Powerflex",
+    "size": "32/34",
+    "style": "Casual, Smart casual",
+    "season": "Alle seizoenen",
+    "notes": "Stretch denim met lichte wassing en 'POWERFLEX MOVE IN THE STRETCH'-binnenband.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR009",
+    "name": "Zwarte Powerflex jeans",
+    "category": "Broeken",
+    "color": "Zwart",
+    "brand": "Powerflex",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Alle seizoenen",
+    "notes": "Stretch jeans in diep zwart met subtiele glans/wassing en Powerflex-binnenband.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR010",
+    "name": "Donkerblauwe chino",
+    "category": "Broeken",
+    "color": "Donkerblauw",
+    "brand": "",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Alle seizoenen",
+    "notes": "Nette donkerblauwe broek met steekzakken en donkere knoopsluiting.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "BR011",
+    "name": "Zwarte chino",
+    "category": "Broeken",
+    "color": "Zwart",
+    "brand": "ONLY",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Alle seizoenen",
+    "notes": "Nette zwarte broek met strakke pasvorm, steekzakken en klein merkplaatje links.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL001",
+    "name": "Lichtgrijze gebreide polo met lange mouw",
+    "category": "Polo's",
+    "color": "Lichtgrijs / saliegrijs",
+    "brand": "",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Lente, Herfst",
+    "notes": "Fijngebreide polo met lange mouwen, knoopsluiting en geribde boorden.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "TR015",
+    "name": "Taupe half-zip pullover",
+    "category": "Truien",
+    "color": "Taupe / grijsbeige",
+    "brand": "",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Herfst, Winter, Lente",
+    "notes": "Gladde trui met korte ritssluiting bij de hals, klein borstlogo en ribboorden.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "OV001",
+    "name": "Zwart overhemd met lange mouw",
+    "category": "Overhemden",
+    "color": "Zwart",
+    "brand": "OLYMP",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Alle seizoenen",
+    "notes": "Strak zwart overhemd met knoopsluiting en donkere knopen.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "OV002",
+    "name": "Bruin overhemd met lange mouw",
+    "category": "Overhemden",
+    "color": "Bruin / taupe",
+    "brand": "Etage",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Herfst, Winter, Lente",
+    "notes": "Effengekleurd overhemd in warme bruintint met knoopsluiting en manchetten.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "OV003",
+    "name": "Lichtgrijs overhemd met lange mouw",
+    "category": "Overhemden",
+    "color": "Lichtgrijs",
+    "brand": "",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Lente, Zomer, Herfst",
+    "notes": "Licht overhemd met lichte knopen en klassieke kraag.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL002",
+    "name": "Blauwe polo met wit kraagdetail",
+    "category": "Polo's",
+    "color": "Blauw / wit",
+    "brand": "BOSS",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Zomer",
+    "notes": "Polo met witte bies aan kraag en sluiting en 'BOSS HUGO BOSS'-opdruk op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL003",
+    "name": "Rode polo met borstembleem",
+    "category": "Polo's",
+    "color": "Rood / zwart",
+    "brand": "PME Legend",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Lente, Zomer",
+    "notes": "Polo met donkere bies aan de mouwen en kraag en een borstembleem.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL004",
+    "name": "Beige gebreide half-zip polo",
+    "category": "Polo's",
+    "color": "Beige / zwart",
+    "brand": "Bugatti",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Lente, Herfst",
+    "notes": "Fijngebreide polo met korte rits, borstzakje en contrasterende zwarte bies.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL005",
+    "name": "Lichtblauwe gebreide polo",
+    "category": "Polo's",
+    "color": "Lichtblauw",
+    "brand": "Selected Homme",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Zomer",
+    "notes": "Gebreide polo met brede ribboord aan de onderkant en knoopsluiting.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL006",
+    "name": "Zwarte polo met witte bies",
+    "category": "Polo's",
+    "color": "Zwart / wit",
+    "brand": "Distrikt Nørrebro",
+    "size": "",
+    "style": "Casual, Smart casual",
+    "season": "Lente, Zomer",
+    "notes": "Polo met dubbele witte streep op kraag en mouwboorden en kleine tekst op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL007",
+    "name": "Zwarte polo met witte bies en CK-logo",
+    "category": "Polo's",
+    "color": "Zwart / wit",
+    "brand": "Calvin Klein",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Zomer",
+    "notes": "Polo met witte bies langs kraag en mouwboorden en wit 'cK'-logo op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL008",
+    "name": "Donkerblauwe polo met vlaglogo",
+    "category": "Polo's",
+    "color": "Donkerblauw",
+    "brand": "Tommy Hilfiger",
+    "size": "L",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Zomer",
+    "notes": "Slim fit pique polo met klein vlaglogo op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "PL009",
+    "name": "Olijfgroene polo met vlaglogo",
+    "category": "Polo's",
+    "color": "Olijfgroen",
+    "brand": "Tommy Hilfiger",
+    "size": "L",
+    "style": "Smart casual, Casual",
+    "season": "Lente, Zomer, Herfst",
+    "notes": "Slim fit pique polo met klein vlaglogo op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "JS001",
+    "name": "Zwart trainingsvest met ritssluiting",
+    "category": "Jassen",
+    "color": "Zwart",
+    "brand": "EA7 Emporio Armani",
+    "size": "",
+    "style": "Sportief, Streetwear",
+    "season": "Lente, Herfst, Winter",
+    "notes": "Vest met volledige rits, steekzakken, ribboorden en schildlogo op de borst.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "JS002",
+    "name": "Wit hoodie-vest met logoband",
+    "category": "Jassen",
+    "color": "Wit / zwart",
+    "brand": "EA7 Emporio Armani",
+    "size": "",
+    "style": "Sportief, Streetwear",
+    "season": "Lente, Herfst",
+    "notes": "Vest met capuchon, zwarte ritsen, 'EA7 EMPORIO ARMANI'-opdruk en logoband langs capuchon en mouwen.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "AC001",
+    "name": "Zilveren chronograaf (zwarte wijzerplaat)",
+    "category": "Accessoires",
+    "color": "Zilver / zwart",
+    "brand": "Emporio Armani",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Alle seizoenen",
+    "notes": "Metalen schakelband en chronograaf-wijzerplaat.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "AC002",
+    "name": "Zilveren chronograaf (antraciet wijzerplaat)",
+    "category": "Accessoires",
+    "color": "Zilver / antraciet",
+    "brand": "Emporio Armani",
+    "size": "",
+    "style": "Smart casual, Elegant",
+    "season": "Alle seizoenen",
+    "notes": "Metalen schakelband met datumvenster en subdials.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "AC003",
+    "name": "Goudkleurige chronograaf (donkere wijzerplaat)",
+    "category": "Accessoires",
+    "color": "Goud / donkerblauw",
+    "brand": "Tommy Hilfiger",
+    "size": "",
+    "style": "Elegant, Smart casual",
+    "season": "Alle seizoenen",
+    "notes": "Goudkleurige schakelband en opvallende donkere wijzerplaat.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "AC004",
+    "name": "Rechthoekig goudkleurig horloge (bruin leer)",
+    "category": "Accessoires",
+    "color": "Goud / donkerbruin",
+    "brand": "",
+    "size": "",
+    "style": "Elegant, Smart casual",
+    "season": "Alle seizoenen",
+    "notes": "Tank-model kast met donkerbruine croco-leren band.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "AC005",
+    "name": "Rond goudkleurig horloge (bruin leer)",
+    "category": "Accessoires",
+    "color": "Goud / donkerbruin",
+    "brand": "Fossil",
+    "size": "",
+    "style": "Smart casual, Casual",
+    "season": "Alle seizoenen",
+    "notes": "Ronde goudkleurige kast met donkere wijzerplaat en bruine leren band.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  },
+  {
+    "id": "AC006",
+    "name": "Rechthoekig goudkleurig horloge (schakelband)",
+    "category": "Accessoires",
+    "color": "Goud / wit",
+    "brand": "",
+    "size": "",
+    "style": "Elegant, Smart casual",
+    "season": "Alle seizoenen",
+    "notes": "Klassiek rechthoekig horloge met lichte wijzerplaat en fijne schakelband.",
+    "laundryStatus": "schoon",
+    "favorite": false,
+    "wornCount": 0,
+    "image": ""
+  }
+];
+
+let items = loadJSON(STORAGE_KEY, initialItems);
+let planner = loadJSON(PLANNER_KEY, {});
+let savedOutfits = loadJSON(OUTFITS_KEY, []);
+let prefs = loadJSON(PREFS_KEY, { likes: 0, dislikes: 0, styleScores: {}, itemScores: {} });
+let currentOutfit = null;
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function saveAll() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  localStorage.setItem(PLANNER_KEY, JSON.stringify(planner));
+  localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
+  localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+}
+
+function showView(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+  document.getElementById(viewId).classList.add("active");
+  if (viewId === "home") renderHome();
+  if (viewId === "closet") renderCloset();
+  if (viewId === "planner") renderPlanner();
+  if (viewId === "stylist") renderStylist();
+}
+
+function openAddForm(id = null) {
+  resetForm();
+  if (id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById("addTitle").textContent = "Kledingstuk bewerken";
+    document.getElementById("saveBtn").textContent = "Wijzigingen opslaan";
+    document.getElementById("editId").value = item.id;
+    document.getElementById("name").value = item.name || "";
+    document.getElementById("category").value = item.category || "Overig";
+    document.getElementById("color").value = item.color || "";
+    document.getElementById("brand").value = item.brand || "";
+    document.getElementById("size").value = item.size || "";
+    document.getElementById("style").value = (item.style || "Smart casual").split(",")[0].trim();
+    document.getElementById("season").value = item.season || "Alle seizoenen";
+    document.getElementById("laundryStatus").value = item.laundryStatus || "schoon";
+    document.getElementById("notes").value = item.notes || "";
+  }
+  showView("add");
+}
+
+function resetForm() {
+  document.getElementById("itemForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("addTitle").textContent = "Kledingstuk toevoegen";
+  document.getElementById("saveBtn").textContent = "Opslaan in mijn kledingkast";
+}
+
+document.getElementById("itemForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const editId = document.getElementById("editId").value;
+  const file = document.getElementById("photo").files[0];
+
+  const finalizeSave = (imageData) => {
+    const baseData = {
+      name: document.getElementById("name").value.trim(),
+      category: document.getElementById("category").value,
+      color: document.getElementById("color").value.trim(),
+      brand: document.getElementById("brand").value.trim(),
+      size: document.getElementById("size").value.trim(),
+      style: document.getElementById("style").value,
+      season: document.getElementById("season").value,
+      laundryStatus: document.getElementById("laundryStatus").value,
+      notes: document.getElementById("notes").value.trim()
+    };
+
+    if (editId) {
+      const idx = items.findIndex(i => i.id === editId);
+      if (idx !== -1) {
+        items[idx] = { ...items[idx], ...baseData, image: imageData !== null ? imageData : items[idx].image };
+      }
+    } else {
+      items.unshift({
+        id: "ITEM" + Date.now(),
+        ...baseData,
+        favorite: false,
+        wornCount: 0,
+        image: imageData || ""
+      });
+    }
+    saveAll();
+    resetForm();
+    showView("closet");
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => finalizeSave(reader.result);
+    reader.readAsDataURL(file);
+  } else {
+    finalizeSave(null);
+  }
+});
+
+function renderItemCard(item) {
+  const isWash = item.laundryStatus === "was";
+  return `
+    <article class="item-card">
+      <div class="item-photo">
+        ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}">` : `👕`}
+        ${item.favorite ? `<span class="badge">★ Favoriet</span>` : ``}
+        ${isWash ? `<span class="badge right wash">In de was</span>` : ``}
+      </div>
+      <div class="item-info">
+        <h3>${escapeHtml(item.name)}</h3>
+        <p>${escapeHtml(item.category)}${item.color ? " · " + escapeHtml(item.color) : ""}</p>
+        <p>${escapeHtml(item.brand || item.style || "")}</p>
+        <div class="item-actions">
+          <button class="btn secondary small" onclick="toggleFavorite('${item.id}')">${item.favorite ? "★" : "☆"}</button>
+          <button class="btn secondary small" onclick="toggleLaundry('${item.id}')">${isWash ? "Schoon" : "Was"}</button>
+          <button class="btn secondary small" onclick="openAddForm('${item.id}')">Bewerk</button>
+          <button class="btn danger small" onclick="deleteItem('${item.id}')">Wis</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function toggleFavorite(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.favorite = !item.favorite;
+  saveAll(); renderHome(); renderCloset();
+}
+
+function toggleLaundry(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.laundryStatus = item.laundryStatus === "was" ? "schoon" : "was";
+  saveAll(); renderHome(); renderCloset();
+}
+
+function deleteItem(id) {
+  if (!confirm("Weet je zeker dat je dit kledingstuk wilt verwijderen?")) return;
+  items = items.filter(i => i.id !== id);
+  saveAll(); renderHome(); renderCloset();
+}
+
+function renderHome() {
+  document.getElementById("statItems").textContent = items.length;
+  document.getElementById("statClean").textContent = items.filter(i => i.laundryStatus !== "was").length;
+  document.getElementById("statOutfits").textContent = savedOutfits.length;
+  document.getElementById("statCategories").textContent = new Set(items.map(i => i.category)).size;
+  const recent = items.slice(0, 4);
+  document.getElementById("recentGrid").innerHTML = recent.length
+    ? recent.map(renderItemCard).join("")
+    : `<div class="empty" style="grid-column:1/-1">Nog geen kledingstukken toegevoegd.</div>`;
+}
+
+function renderCloset() {
+  const q = document.getElementById("searchBox").value.toLowerCase();
+  const cat = document.getElementById("categoryFilter").value;
+  const st = document.getElementById("statusFilter").value;
+  const filtered = items.filter(i => {
+    const matchQ = !q || [i.name, i.brand, i.color, i.notes].join(" ").toLowerCase().includes(q);
+    const matchCat = !cat || i.category === cat;
+    const matchSt = !st || (st === "schoon" && i.laundryStatus !== "was") || (st === "was" && i.laundryStatus === "was") || (st === "favoriet" && i.favorite);
+    return matchQ && matchCat && matchSt;
+  });
+  document.getElementById("closetGrid").innerHTML = filtered.length
+    ? filtered.map(renderItemCard).join("")
+    : `<div class="empty" style="grid-column:1/-1">Geen kledingstukken gevonden met deze filters.</div>`;
+}
+
+async function fetchLiveWeather() {
+  const city = (document.getElementById("city").value || "Swalmen").trim();
+  const adviceEl = document.getElementById("weatherAdvice");
+  const pill = document.getElementById("weatherPill");
+  adviceEl.textContent = `Weer ophalen voor ${city}...`;
+  try {
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=nl&format=json`);
+    const geo = await geoRes.json();
+    if (!geo.results || !geo.results.length) throw new Error("Plaats niet gevonden");
+    const { latitude, longitude, name } = geo.results[0];
+    const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,precipitation,wind_speed_10m,weather_code&timezone=Europe%2FAmsterdam`);
+    const w = await wRes.json();
+    const cur = w.current;
+    const temp = Math.round(cur.temperature_2m);
+    let cond = "Droog";
+    if (cur.precipitation > 0) cond = "Regen";
+    else if (cur.wind_speed_10m >= 25) cond = "Wind";
+    else if (temp <= 8) cond = "Koud";
+    else if (temp >= 23) cond = "Warm";
+    document.getElementById("temp").value = temp;
+    document.getElementById("weather").value = cond;
+    pill.textContent = `${name.toUpperCase()}: ${temp}°C · ${cond.toUpperCase()}`;
+    adviceEl.innerHTML = `<b>Live advies (${escapeHtml(name)}):</b> ${temp}°C, ${cond.toLowerCase()} (wind ${Math.round(cur.wind_speed_10m)} km/u). ${temp <= 10 ? "Kies laagjes of een warme jas." : temp >= 22 ? "Luchtige kleding is ideaal." : "Perfect voor smart casual laagjes."}`;
+  } catch (err) {
+    adviceEl.textContent = "Kon geen live weer ophalen. Vul handmatig de temperatuur en weersomstandigheden in.";
+  }
+}
+
+function scoreItem(item, targetStyle, temp) {
+  let score = 1;
+  if (item.favorite) score += 2;
+  if ((item.style || "").toLowerCase().includes(targetStyle.toLowerCase())) score += 2;
+  score += (prefs.itemScores[item.id] || 0);
+  if (temp !== null && !isNaN(temp)) {
+    const s = (item.season || "").toLowerCase();
+    if (temp <= 10 && (s.includes("winter") || s.includes("herfst") || s.includes("alle"))) score += 2;
+    if (temp >= 21 && (s.includes("zomer") || s.includes("lente") || s.includes("alle"))) score += 2;
+  }
+  return Math.max(0.2, score) + Math.random() * 1.5;
+}
+
+function pickBest(pool, targetStyle, temp) {
+  if (!pool.length) return null;
+  return [...pool].sort((a, b) => scoreItem(b, targetStyle, temp) - scoreItem(a, targetStyle, temp))[0];
+}
+
+function generateOutfit() {
+  const occasion = document.getElementById("occasion").value;
+  const style = document.getElementById("outfitStyle").value;
+  const tempVal = document.getElementById("temp").value;
+  const temp = tempVal === "" ? null : Number(tempVal);
+  const weather = document.getElementById("weather").value;
+  const available = items.filter(i => i.laundryStatus !== "was");
+
+  if (!available.length) {
+    document.getElementById("outfitResult").innerHTML = `<div class="empty">Voeg eerst schone kleding toe om een outfit te genereren.</div>`;
+    return;
+  }
+
+  const tops = available.filter(i => ["T-shirts","Polo's","Overhemden","Truien"].includes(i.category));
+  const bottoms = available.filter(i => i.category === "Broeken");
+  const outerwear = available.filter(i => i.category === "Jassen");
+  const shoes = available.filter(i => i.category === "Schoenen");
+
+  const chosen = [
+    pickBest(tops, style, temp),
+    pickBest(bottoms, style, temp),
+    (temp !== null && temp <= 14) || weather === "Regen" || weather === "Koud" || weather === "Wind" ? pickBest(outerwear, style, temp) : null,
+    pickBest(shoes, style, temp)
+  ].filter(Boolean);
+
+  if (!chosen.length) chosen.push(available[0]);
+
+  const aiPrompt = buildAIPrompt(chosen, style, occasion, weather, temp);
+  currentOutfit = { id: "OUT" + Date.now(), style, occasion, weather, temp, items: chosen, aiPrompt };
+
+  document.getElementById("outfitResult").innerHTML = `
+    <div class="eyebrow">Your look · ${escapeHtml(style)} · ${escapeHtml(occasion)}</div>
+    <h2 style="margin:6px 0">Samengestelde outfit</h2>
+    <div class="chip-row">
+      <span class="chip">${temp !== null ? temp + "°C" : "Geen temp"}</span>
+      <span class="chip">${escapeHtml(weather)}</span>
+      <span class="chip">${chosen.length} items</span>
+    </div>
+    <div class="outfit-pieces">
+      ${chosen.map(p => `
+        <div class="piece">
+          ${p.image ? `<img src="${p.image}" alt="${escapeHtml(p.name)}">` : `<div class="placeholder">👕</div>`}
+          <div><b>${escapeHtml(p.name)}</b><br><span class="muted">${escapeHtml(p.category)}${p.color ? " · " + escapeHtml(p.color) : ""}</span></div>
+        </div>`).join("")}
+    </div>
+    <div class="form-actions">
+      <button class="btn small" onclick="saveCurrentOutfit()">★ Opslaan</button>
+      <button class="btn secondary small" onclick="giveFeedback(1)">👍 Top</button>
+      <button class="btn secondary small" onclick="giveFeedback(-1)">👎 Minder</button>
+      <button class="btn gold small" onclick="copyAIPrompt()">📋 Kopieer AI-prompt</button>
+    </div>
+    <div class="prompt-box" id="aiPromptBox">${escapeHtml(aiPrompt)}</div>`;
+}
+
+function buildAIPrompt(chosen, style, occasion, weather, temp) {
+  const list = chosen.map(i => `${i.category.toLowerCase()}: ${i.name}${i.color ? " (" + i.color + ")" : ""}${i.brand ? " van " + i.brand : ""}`).join(", ");
+  return `Fotorealistische editorial lifestyle-foto van een man in ${style} stijl voor ${occasion.toLowerCase()}. Outfit bestaat uit: ${list}. Weer: ${weather}${temp !== null ? ", " + temp + "°C" : ""}. Natuurlijk daglicht, rustige minimalistische achtergrond, scherpe stofstructuren, 50mm lens.`;
+}
+
+function copyAIPrompt() {
+  if (!currentOutfit) return;
+  navigator.clipboard.writeText(currentOutfit.aiPrompt).then(() => alert("AI-prompt gekopieerd!"));
+}
+
+function giveFeedback(delta) {
+  if (!currentOutfit) return;
+  if (delta > 0) prefs.likes++; else prefs.dislikes++;
+  prefs.styleScores[currentOutfit.style] = (prefs.styleScores[currentOutfit.style] || 0) + delta;
+  currentOutfit.items.forEach(i => {
+    prefs.itemScores[i.id] = (prefs.itemScores[i.id] || 0) + delta;
+  });
+  saveAll();
+  alert(delta > 0 ? "Top! De AI-stylist onthoudt deze voorkeur." : "Genoteerd! Dit type combinatie krijgt voortaan minder voorrang.");
+}
+
+function saveCurrentOutfit() {
+  if (!currentOutfit) return;
+  savedOutfits.unshift(currentOutfit);
+  currentOutfit.items.forEach(i => {
+    const orig = items.find(x => x.id === i.id);
+    if (orig) orig.wornCount = (orig.wornCount || 0) + 1;
+  });
+  saveAll();
+  renderHome();
+  alert("Outfit opgeslagen in je AI Stylist & Weekplanner!");
+}
+
+const DAYS = ["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"];
+function renderPlanner() {
+  const opts = [`<option value="">Geen opgeslagen outfit</option>`]
+    .concat(savedOutfits.map(o => `<option value="${o.id}">${escapeHtml(o.style)} · ${escapeHtml(o.occasion)}</option>`))
+    .join("");
+  document.getElementById("plannerGrid").innerHTML = DAYS.map(day => {
+    const entry = planner[day] || { outfitId: "", note: "" };
+    return `
+      <div class="day">
+        <b>${day}</b>
+        <select onchange="updatePlanner('${day}', 'outfitId', this.value)">${opts.replace(`value="${entry.outfitId}"`, `value="${entry.outfitId}" selected`)}</select>
+        <textarea placeholder="Eigen idee of notitie..." oninput="updatePlanner('${day}', 'note', this.value)">${escapeHtml(entry.note || "")}</textarea>
+      </div>`;
+  }).join("");
+}
+
+function updatePlanner(day, field, val) {
+  if (!planner[day]) planner[day] = { outfitId: "", note: "" };
+  planner[day][field] = val;
+  saveAll();
+}
+
+function clearPlanner() {
+  if (!confirm("Hele weekplanning wissen?")) return;
+  planner = {}; saveAll(); renderPlanner();
+}
+
+function renderStylist() {
+  const styles = Object.entries(prefs.styleScores).sort((a,b) => b[1] - a[1]);
+  document.getElementById("prefsSummary").innerHTML = `
+    <p><b>Feedback gegeven:</b> ${prefs.likes}× 👍 · ${prefs.dislikes}× 👎</p>
+    ${styles.length ? `<div class="chip-row">${styles.map(([s,sc]) => `<span class="chip">${escapeHtml(s)}: ${sc > 0 ? "+" : ""}${sc}</span>`).join("")}</div>` : `<p>Geef feedback op gegenereerde outfits om je stijlprofiel te zien.</p>`}`;
+
+  document.getElementById("savedOutfitsList").innerHTML = savedOutfits.length
+    ? savedOutfits.map(o => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${escapeHtml(o.style)} · ${escapeHtml(o.occasion)}</b><br><small class="muted">${o.items.map(i => escapeHtml(i.name)).join(" + ")}</small></div>`).join("")
+    : `<p>Nog geen opgeslagen outfits.</p>`;
+}
+
+function resetPrefs() {
+  if (!confirm("Alle geleerde voorkeuren resetten?")) return;
+  prefs = { likes: 0, dislikes: 0, styleScores: {}, itemScores: {} };
+  saveAll(); renderStylist();
+}
+
+function exportBackup() {
+  const data = JSON.stringify({ items, planner, savedOutfits, prefs }, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "my-wardrobe-backup.json";
+  a.click();
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data.items)) items = data.items;
+      if (data.planner) planner = data.planner;
+      if (Array.isArray(data.savedOutfits)) savedOutfits = data.savedOutfits;
+      if (data.prefs) prefs = data.prefs;
+      saveAll(); renderHome(); renderCloset();
+      alert("Back-up succesvol geïmporteerd!");
+    } catch (e) {
+      alert("Ongeldig back-upbestand.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+renderHome();
+</script>
+</body>
+</html>
